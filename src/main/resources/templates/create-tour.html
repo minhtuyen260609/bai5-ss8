@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tao moi tour du lich</title>
+    <style>
+        :root {
+            --panel: #fffaf2;
+            --line: #d7c5a9;
+            --text: #2f2418;
+            --accent: #17624d;
+            --error: #b42318;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f7f1e6 0%, #e8f1ea 100%);
+            color: var(--text);
+        }
+
+        .page {
+            max-width: 980px;
+            margin: 0 auto;
+            padding: 32px 20px 48px;
+        }
+
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--line);
+            border-radius: 18px;
+            padding: 28px;
+            box-shadow: 0 16px 40px rgba(50, 34, 18, 0.08);
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 32px;
+        }
+
+        p {
+            line-height: 1.5;
+        }
+
+        .success {
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 12px;
+            background: #e4f3ea;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 18px;
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            font-size: 15px;
+            background: #fff;
+            color: var(--text);
+        }
+
+        input:focus {
+            outline: 2px solid rgba(23, 98, 77, 0.15);
+            border-color: var(--accent);
+        }
+
+        .hint {
+            margin: 0;
+            font-size: 13px;
+            color: #6d5a47;
+        }
+
+        .error {
+            margin: 0;
+            min-height: 18px;
+            color: var(--error);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .actions {
+            margin-top: 22px;
+            display: flex;
+            gap: 12px;
+        }
+
+        button {
+            border: 0;
+            border-radius: 999px;
+            padding: 12px 20px;
+            background: var(--accent);
+            color: #fff;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .saved-list {
+            margin-top: 28px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            background: #fff;
+            border-radius: 14px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px;
+            border-bottom: 1px solid #eadfcd;
+            text-align: left;
+        }
+
+        th {
+            background: #f0e6d5;
+        }
+
+        @media (max-width: 640px) {
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="page">
+    <section class="card">
+        <h1>Tao moi tour du lich</h1>
+        <p>Form nay giu lai du lieu vua nhap khi validation fail va hien loi ngay ben duoi tung o.</p>
+
+        <div class="success" th:if="${successMessage}" th:text="${successMessage}"></div>
+
+        <form th:action="@{/tours/create}" th:object="${tourDto}" method="post" novalidate>
+            <div class="form-grid">
+                <div class="field">
+                    <label for="tourCode">Ma tour</label>
+                    <input id="tourCode" type="text" th:field="*{tourCode}" placeholder="VN_12345 hoac INT_12345">
+                    <p class="hint">Dung dang: VN_12345 cho noi dia, INT_12345 cho quoc te.</p>
+                    <p class="error" th:if="${#fields.hasErrors('tourCode')}" th:errors="*{tourCode}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="adultPrice">Gia nguoi lon</label>
+                    <input id="adultPrice" type="number" min="0.01" step="0.01" th:field="*{adultPrice}" placeholder="1500000">
+                    <p class="hint">Bat buoc lon hon 0.</p>
+                    <p class="error" th:if="${#fields.hasErrors('adultPrice')}" th:errors="*{adultPrice}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="childPrice">Gia tre em</label>
+                    <input id="childPrice" type="number" min="0.01" step="0.01" th:field="*{childPrice}" placeholder="900000">
+                    <p class="hint">Phai nho hon hoac bang gia nguoi lon.</p>
+                    <p class="error" th:if="${#fields.hasErrors('childPrice')}" th:errors="*{childPrice}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="startDate">Ngay khoi hanh</label>
+                    <input id="startDate" type="date" th:field="*{startDate}">
+                    <p class="hint">Ngay khoi hanh phai tu hom nay tro di.</p>
+                    <p class="error" th:if="${#fields.hasErrors('startDate')}" th:errors="*{startDate}"></p>
+                </div>
+
+                <div class="field">
+                    <label for="endDate">Ngay ket thuc</label>
+                    <input id="endDate" type="date" th:field="*{endDate}">
+                    <p class="hint">Ngay ket thuc phai sau ngay khoi hanh.</p>
+                    <p class="error" th:if="${#fields.hasErrors('endDate')}" th:errors="*{endDate}"></p>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit">Luu tour</button>
+            </div>
+        </form>
+
+        <section class="saved-list">
+            <h2>Danh sach tour da luu tam</h2>
+            <table th:if="${!#lists.isEmpty(savedTours)}">
+                <thead>
+                <tr>
+                    <th>Ma tour</th>
+                    <th>Gia nguoi lon</th>
+                    <th>Gia tre em</th>
+                    <th>Ngay khoi hanh</th>
+                    <th>Ngay ket thuc</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="tour : ${savedTours}">
+                    <td th:text="${tour.tourCode}"></td>
+                    <td th:text="${tour.adultPrice}"></td>
+                    <td th:text="${tour.childPrice}"></td>
+                    <td th:text="${tour.startDate}"></td>
+                    <td th:text="${tour.endDate}"></td>
+                </tr>
+                </tbody>
+            </table>
+            <p th:if="${#lists.isEmpty(savedTours)}">Chua co tour hop le nao duoc luu.</p>
+        </section>
+    </section>
+</main>
+</body>
+</html>
